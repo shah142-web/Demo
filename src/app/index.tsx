@@ -54,139 +54,115 @@ export default function Index() {
           }}
         >
 
-          {/* Hours */}
-          <View style={{ height: 160, width: 70, overflow: "hidden" }}>
-            <ScrollView
-              showsVerticalScrollIndicator={false}
-              snapToInterval={itemHeight}
-              decelerationRate="fast"
-              bounces={false}
-              contentOffset={{ x: 0, y: (hour - 1) * itemHeight }}
-              getItemLayout={(_, index) => ({
-                length: itemHeight,
-                offset: itemHeight * index,
-                index,
-              })}
-              onMomentumScrollEnd={(event) => {
-                const index = Math.round(
-                  event.nativeEvent.contentOffset.y / itemHeight
-                );
-                setHour(hours[Math.max(0, Math.min(index, 11))]);
-              }}
-            >
-              {hours.map((h) => (
-                <TouchableOpacity
-                  key={h}
-                  onPress={() => setHour(h)}
-                  style={{
-                    height: itemHeight,
-                    justifyContent: "center",
-                    alignItems: "center",
-                  }}
-                >
-                  <Text
-                    style={{
-                      color: hour === h ? "#1A1A2E" : "#A8A8B8",
-                      fontSize: hour === h ? 26 : 24,
-                      fontWeight: hour === h ? "bold" : "normal",
-                    }}
-                  >
-                    {h}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
-          </View>
 
-          {/* Minutes */}
-          <View style={{ height: 160, width: 70, overflow: "hidden", marginLeft: 10 }}>
-            <ScrollView
-              showsVerticalScrollIndicator={false}
-              snapToInterval={itemHeight}
-              decelerationRate="fast"
-              bounces={false}
-              contentOffset={{ x: 0, y: minute * itemHeight }}
-              getItemLayout={(_, index) => ({
-                length: itemHeight,
-                offset: itemHeight * index,
-                index,
-              })}
-              onMomentumScrollEnd={(event) => {
-                const index = Math.round(
-                  event.nativeEvent.contentOffset.y / itemHeight
-                );
-                setMinute(minutes[Math.max(0, Math.min(index, 59))]);
-              }}
-            >
-              {minutes.map((m) => (
-                <TouchableOpacity
-                  key={m}
-                  onPress={() => setMinute(m)}
-                  style={{
-                    height: itemHeight,
-                    justifyContent: "center",
-                    alignItems: "center",
-                  }}
-                >
-                  <Text
-                    style={{
-                      color: minute === m ? "#1A1A2E" : "#A8A8B8",
-                      fontSize: minute === m ? 26 : 24,
-                      fontWeight: minute === m ? "bold" : "normal",
-                    }}
-                  >
-                    {String(m).padStart(2, "0")}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
-          </View>
+{/* Hours */}
+<View style={{ height: 160, width: 70, overflow: "hidden" }}>
+  <ScrollView
+    ref={hourRef}
+    snapToInterval={itemHeight}
+    decelerationRate="fast"
+    showsVerticalScrollIndicator={false}
+    bounces={false}
+    contentOffset={{ x: 0, y: (hour - 1) * itemHeight }}
+    contentContainerStyle={{ paddingVertical: 56 }}
+    onMomentumScrollEnd={(e) => {
+      const index = Math.round(e.nativeEvent.contentOffset.y / itemHeight);
+      setHour(hours[index]);
+    }}
+  >
+    {hours.map((h) => (
+      <TouchableOpacity
+        key={h}
+        style={itemStyle}
+        onPress={() => {
+          setHour(h);
+          hourRef.current?.scrollTo({ y: (h - 1) * itemHeight, animated: true });
+        }}
+      >
+        <Text style={{
+          color: hour === h ? "#1A1A2E" : "#A8A8B8",
+          fontSize: hour === h ? 26 : 24,
+          fontWeight: hour === h ? "bold" : "normal",
+        }}>
+          {h}
+        </Text>
+      </TouchableOpacity>
+    ))}
+  </ScrollView>
+</View>
 
-          {/* AM / PM */}
-          <View style={{ height: 160, width: 70, overflow: "hidden", marginLeft: 10 }}>
-            <ScrollView
-              showsVerticalScrollIndicator={false}
-              snapToInterval={itemHeight}
-              decelerationRate="fast"
-              bounces={false}
-              contentOffset={{ x: 0, y: (period === "AM" ? 0 : 1) * itemHeight }}
-              getItemLayout={(index) => ({
-                length: itemHeight,
-                offset: itemHeight * index,
-                index,
-              })}
-              onMomentumScrollEnd={(event) => {
-                const index = Math.round(
-                  event.nativeEvent.contentOffset.y / itemHeight
-                );
-                setPeriod(index === 0 ? "AM" : "PM");
-              }}
-            >
-              {["AM", "PM"].map((p) => (
-                <TouchableOpacity
-                  key={p}
-                  onPress={() => setPeriod(p)}
-                  style={{
-                    height: itemHeight,
-                    justifyContent: "center",
-                    alignItems: "center",
-                  }}
-                >
-                  <Text
-                    style={{
-                      color: period === p ? "#1A1A2E" : "#A8A8B8",
-                      fontSize: period === p ? 26 : 24,
-                      fontWeight: period === p ? "bold" : "normal",
-                    }}
-                  >
-                    {p}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
-          </View>
+{/* Minutes */}
+<View style={{ height: 160, width: 70, overflow: "hidden", marginLeft: 10 }}>
+  <ScrollView
+    ref={minuteRef}
+    snapToInterval={itemHeight}
+    decelerationRate="fast"
+    showsVerticalScrollIndicator={false}
+    bounces={false}
+    contentOffset={{ x: 0, y: minute * itemHeight }}
+    contentContainerStyle={{ paddingVertical: 56 }}
+    onMomentumScrollEnd={(e) => {
+      const index = Math.round(e.nativeEvent.contentOffset.y / itemHeight);
+      setMinute(minutes[index]);
+    }}
+  >
+    {minutes.map((m) => (
+      <TouchableOpacity
+        key={m}
+        style={itemStyle}
+        onPress={() => {
+          setMinute(m);
+          minuteRef.current?.scrollTo({ y: m * itemHeight, animated: true });
+        }}
+      >
+        <Text style={{
+          color: minute === m ? "#1A1A2E" : "#A8A8B8",
+          fontSize: minute === m ? 26 : 24,
+          fontWeight: minute === m ? "bold" : "normal",
+        }}>
+          {String(m).padStart(2, "0")}
+        </Text>
+      </TouchableOpacity>
+    ))}
+  </ScrollView>
+</View>
 
-        </View>
+{/* AM / PM */}
+<View style={{ height: 160, width: 70, overflow: "hidden", marginLeft: 10 }}>
+  <ScrollView
+    ref={periodRef}
+    snapToInterval={itemHeight}
+    decelerationRate="fast"
+    showsVerticalScrollIndicator={false}
+    bounces={false}
+    contentOffset={{ x: 0, y: (period === "AM" ? 0 : 1) * itemHeight }}
+    contentContainerStyle={{ paddingVertical: 56 }}
+    onMomentumScrollEnd={(e) => {
+      const index = Math.round(e.nativeEvent.contentOffset.y / itemHeight);
+      setPeriod(index === 0 ? "AM" : "PM");
+    }}
+  >
+    {(["AM", "PM"] as const).map((p, index) => (
+      <TouchableOpacity
+        key={p}
+        style={itemStyle}
+        onPress={() => {
+          setPeriod(p);
+          periodRef.current?.scrollTo({ y: index * itemHeight, animated: true });
+        }}
+      >
+        <Text style={{
+          color: period === p ? "#1A1A2E" : "#A8A8B8",
+          fontSize: period === p ? 26 : 24,
+          fontWeight: period === p ? "bold" : "normal",
+        }}>
+          {p}
+        </Text>
+      </TouchableOpacity>
+    ))}
+  </ScrollView>
+</View>
+
 
         {/* Days Heading */}
         <View style={{ paddingHorizontal: 14, marginTop: 35 }}>
